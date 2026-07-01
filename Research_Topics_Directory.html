@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Research Topic Directory</title>
+<style>
+  :root{
+    --ink:#1b1d23;
+    --paper:#faf8f4;
+    --card:#ffffff;
+    --line:#e7e2d8;
+    --muted:#7a7568;
+
+    --ns:#2452a8;     /* Navier-Stokes blue */
+    --ns-bg:#e8eefa;
+    --cfd:#0e7c7b;    /* CFD teal */
+    --cfd-bg:#e4f5f3;
+    --math:#7b3fa0;   /* Pure maths purple */
+    --math-bg:#f3e9f9;
+    --comp:#b5560f;   /* Computing orange */
+    --comp-bg:#fbece0;
+    --crypto:#1f7a3d;  /* Crypto green */
+    --crypto-bg:#e6f4ea;
+    --ai:#c2186b;      /* AI/ML pink */
+    --ai-bg:#fbe4ee;
+    --stat:#8a6d00;    /* Stats/Monte Carlo gold */
+    --stat-bg:#faf1d6;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: "Iowan Old Style","Palatino Linotype", Georgia, serif;
+    background:var(--paper);
+    color:var(--ink);
+    padding-bottom:80px;
+  }
+
+  header{
+    padding:48px 6vw 28px;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(circle at 85% -10%, rgba(36,82,168,0.10), transparent 55%),
+      var(--paper);
+  }
+  .eyebrow{
+    font-family: "Courier New", monospace;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+  h1{
+    font-size:clamp(28px,4vw,42px);
+    margin:0 0 10px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  header p.sub{
+    max-width:640px;
+    color:var(--muted);
+    font-size:15.5px;
+    line-height:1.55;
+    margin:0;
+  }
+
+  .toolbar{
+    position:sticky; top:0; z-index:20;
+    background:rgba(250,248,244,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    padding:14px 6vw;
+    display:flex; flex-wrap:wrap; gap:10px;
+    align-items:center;
+  }
+  .filter-chip{
+    font-family:"Courier New",monospace;
+    font-size:12px;
+    letter-spacing:.03em;
+    padding:7px 13px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--card);
+    cursor:pointer;
+    color:var(--ink);
+    transition:all .15s ease;
+    user-select:none;
+  }
+  .filter-chip:hover{ transform:translateY(-1px); }
+  .filter-chip.active{ color:#fff; border-color:transparent; }
+  .filter-chip[data-cat="all"].active{ background:var(--ink); }
+  .filter-chip[data-cat="ns"].active{ background:var(--ns); }
+  .filter-chip[data-cat="cfd"].active{ background:var(--cfd); }
+  .filter-chip[data-cat="math"].active{ background:var(--math); }
+  .filter-chip[data-cat="comp"].active{ background:var(--comp); }
+  .filter-chip[data-cat="crypto"].active{ background:var(--crypto); }
+  .filter-chip[data-cat="ai"].active{ background:var(--ai); }
+  .filter-chip[data-cat="stat"].active{ background:var(--stat); }
+
+  .spacer{flex:1;}
+  .counter{
+    font-family:"Courier New",monospace;
+    font-size:12.5px;
+    color:var(--ink);
+    background:var(--card);
+    border:1px solid var(--line);
+    padding:7px 13px;
+    border-radius:999px;
+  }
+  .counter b{color:var(--ns);}
+
+  main{padding:30px 6vw 10px;}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:18px;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 20px 18px;
+    position:relative;
+    display:flex; flex-direction:column; gap:10px;
+    transition:box-shadow .15s ease, transform .15s ease, border-color .15s ease;
+  }
+  .card:hover{ box-shadow:0 6px 22px rgba(20,20,20,0.06); transform:translateY(-2px); }
+  .card.checked{ border-color:var(--ns); box-shadow:0 0 0 2px rgba(36,82,168,0.12); }
+
+  .card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .chip{
+    display:inline-block;
+    font-family:"Courier New",monospace;
+    font-size:10.5px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:4px 9px;
+    border-radius:999px;
+    font-weight:700;
+  }
+  .chip.ns{ background:var(--ns-bg); color:var(--ns); }
+  .chip.cfd{ background:var(--cfd-bg); color:var(--cfd); }
+  .chip.math{ background:var(--math-bg); color:var(--math); }
+  .chip.comp{ background:var(--comp-bg); color:var(--comp); }
+  .chip.crypto{ background:var(--crypto-bg); color:var(--crypto); }
+  .chip.ai{ background:var(--ai-bg); color:var(--ai); }
+  .chip.stat{ background:var(--stat-bg); color:var(--stat); }
+
+  .num{ font-family:"Courier New",monospace; font-size:11px; color:var(--muted); }
+
+  .select-box{
+    width:21px;height:21px;border-radius:6px;
+    border:1.5px solid var(--line);
+    cursor:pointer; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--paper);
+  }
+  .select-box svg{ width:13px; height:13px; opacity:0; transition:opacity .12s ease; }
+  .card.checked .select-box{ background:var(--ns); border-color:var(--ns); }
+  .card.checked .select-box svg{ opacity:1; }
+
+  .title{
+    font-size:17px; font-weight:600; line-height:1.32;
+    margin:0;
+  }
+  .rq{
+    font-size:13.5px; color:#43403a; line-height:1.5; margin:0;
+  }
+  .rq b{ font-weight:600; color:var(--ink); }
+
+  details{ margin-top:2px; }
+  summary{
+    font-family:"Courier New",monospace;
+    font-size:11px; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--muted); cursor:pointer; list-style:none; padding:4px 0;
+  }
+  summary::-webkit-details-marker{ display:none; }
+  summary:before{ content:"+ "; }
+  details[open] summary:before{ content:"– "; }
+  .detail-block{ font-size:13px; line-height:1.55; padding:6px 2px 4px; color:#3a372f; }
+  .detail-block .label{ font-family:"Courier New",monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); display:block; margin:9px 0 3px; }
+  .detail-block a{ color:var(--ns); text-decoration:none; border-bottom:1px solid rgba(36,82,168,0.3); }
+  .detail-block a:hover{ border-bottom-color:var(--ns); }
+  .detail-block .result{
+    background:var(--paper); border:1px dashed var(--line);
+    border-radius:8px; padding:8px 10px; margin-top:8px; font-style:italic;
+  }
+
+  footer{
+    padding:26px 6vw 50px;
+    color:var(--muted); font-size:12.5px;
+    border-top:1px solid var(--line); margin-top:30px;
+  }
+  .legend{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:10px; }
+  .legend span{ display:flex; align-items:center; gap:6px; font-family:"Courier New",monospace; font-size:11px; }
+  .dot{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+
+  .empty{ text-align:center; padding:60px 0; color:var(--muted); font-style:italic; }
+
+  @media (max-width:600px){
+    .toolbar{ padding:12px 5vw; }
+    header, main{ padding-left:5vw; padding-right:5vw; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Research Project Directory · 45 Topics</div>
+  <h1>Pick a research question worth answering.</h1>
+  <p class="sub">Filter by field, expand a card for the method, tools, and data sources, and tick the box to build your shortlist. Navier–Stokes &amp; CFD topics carry a fluid-blue mark; everything else is colour-coded by discipline.</p>
+</header>
+
+<div class="toolbar" id="toolbar">
+  <button class="filter-chip active" data-cat="all">All (45)</button>
+  <button class="filter-chip" data-cat="ns">● Navier–Stokes</button>
+  <button class="filter-chip" data-cat="cfd">● CFD</button>
+  <button class="filter-chip" data-cat="math">● Pure Maths</button>
+  <button class="filter-chip" data-cat="comp">● Computing</button>
+  <button class="filter-chip" data-cat="crypto">● Cryptography</button>
+  <button class="filter-chip" data-cat="ai">● AI / ML</button>
+  <button class="filter-chip" data-cat="stat">● Statistics</button>
+  <div class="spacer"></div>
+  <div class="counter"><b id="selCount">0</b> / 45 shortlisted</div>
+</div>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="emptyMsg" style="display:none;">No topics in this filter.</div>
+</main>
+
+<footer>
+  <div>Tick the boxes to build your shortlist — your selections stay active while you browse and filter (they reset if you reload the page).</div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--ns)"></i>Navier–Stokes</span>
+    <span><i class="dot" style="background:var(--cfd)"></i>CFD</span>
+    <span><i class="dot" style="background:var(--math)"></i>Pure Maths</span>
+    <span><i class="dot" style="background:var(--comp)"></i>Computing</span>
+    <span><i class="dot" style="background:var(--crypto)"></i>Cryptography</span>
+    <span><i class="dot" style="background:var(--ai)"></i>AI / ML</span>
+    <span><i class="dot" style="background:var(--stat)"></i>Statistics</span>
+  </div>
+</footer>
+
+<script>
+const DATA = [
+{cat:"ns", title:"Real river/pipe flow data vs simplified Navier–Stokes predictions",
+ rq:"How accurately does the simplified (Poiseuille) form of Navier–Stokes predict real fluid velocity profiles in a pipe/channel, and what explains the deviation?",
+ doing:"Run a simple tube experiment (timed-volume flow) or pull real hydrology data; calculate the theoretical Poiseuille velocity profile; plot predicted vs observed; compute % error; explain the gap via roughness, viscosity and turbulence.",
+ tools:"Excel / Google Sheets · Python (numpy, matplotlib, pandas) · tubing, stopwatch, measuring cylinder",
+ sources:[["USGS Water Data","https://waterdata.usgs.gov/nwis"],["NOAA NCEI","https://www.ncei.noaa.gov"]],
+ result:"A quantified comparison report (plots + % error table) showing where Poiseuille theory breaks down and why."},
+{cat:"ns", title:"Numerically solving simplified 2D Navier–Stokes and visualizing flow",
+ rq:"How does varying Reynolds number affect flow pattern (e.g. vortex formation) around a simple obstacle, in a 2D Navier–Stokes simulation?",
+ doing:"Build/adapt a finite-difference Navier–Stokes solver in Python for 2D incompressible flow past a cylinder or plate; run at several Reynolds numbers; plot velocity/pressure fields; identify the vortex-shedding transition.",
+ tools:"Python (numpy, matplotlib, scipy) · Lorena Barba's “12 Steps to Navier–Stokes”",
+ sources:[["Barba CFD-Python tutorial","https://lorenabarba.com/blog/cfd-python-12-steps-to-navier-stokes/"],["CFDPython on GitHub","https://github.com/barbagroup/CFDPython"]],
+ result:"A working 2D CFD solver with flow-field plots at multiple Reynolds numbers, linking the convective term to vortex shedding."},
+{cat:"ns", title:"Reynolds number as a predictor of turbulence onset (synthetic data)",
+ rq:"At what Reynolds number does simulated pipe flow transition from laminar to turbulent, compared to the textbook critical value (~2300)?",
+ doing:"Generate velocity data across a Reynolds-number sweep using a simplified/synthetic model; define a quantitative turbulence criterion (e.g. velocity variance); find your own empirical critical Re; compare to the textbook value.",
+ tools:"Python (numpy, matplotlib) · solver from the 2D-NS topic, or a synthetic noise-based flow model",
+ sources:[["NIST Fluid Properties","https://webbook.nist.gov/chemistry/fluid/"]],
+ result:"An empirically derived critical Reynolds number, with a discussion of why it differs from the commonly cited 2300."},
+{cat:"ns", title:"Connecting real climate/ocean data to Navier–Stokes-governed flow",
+ rq:"Do real-world wind/ocean current patterns agree qualitatively with flow predicted by a simplified, Coriolis-modified (geostrophic) Navier–Stokes model?",
+ doing:"Pull a real wind or ocean current dataset; derive geostrophic wind from pressure data; compare theoretical vs observed direction/speed; discuss where and why they diverge.",
+ tools:"Python (pandas, matplotlib) · basic geostrophic wind formula",
+ sources:[["NOAA NCEI","https://www.ncei.noaa.gov"],["NASA Earthdata","https://earthdata.nasa.gov"],["NDBC buoy data","https://www.ndbc.noaa.gov"]],
+ result:"A side-by-side comparison plot of predicted vs actual wind/current flow, with a discussion of real-world deviations."},
+{cat:"ns", title:"Why Navier–Stokes has no general solution (expository + sensitivity demo)",
+ rq:"How does nonlinearity in Navier–Stokes cause sensitive dependence on initial conditions, and what does this imply for the Millennium Prize problem?",
+ doing:"Explain why the nonlinear convective term resists closed-form solutions; rerun the 2D solver twice with near-identical initial conditions; show the two runs diverging over time as a concrete chaos demonstration.",
+ tools:"Python (numpy, matplotlib) · solver reused from the 2D-NS topic",
+ sources:[["Clay Mathematics Institute","https://www.claymath.org/millennium-problems/navier-stokes-equation"]],
+ result:"A short expository write-up plus simulation plots showing two near-identical runs diverging — a tangible illustration of the open Millennium Prize problem."},
+
+{cat:"cfd", title:"CFD analysis of car/object aerodynamics — drag coefficient comparison",
+ rq:"How does object shape (sphere vs teardrop vs flat plate) affect drag coefficient and airflow pattern in CFD, vs published wind-tunnel data?",
+ doing:"Simulate airflow around 2–3 simple shapes in a browser-based CFD tool; extract drag coefficients and pressure/velocity fields; compare to published real-world Cd values; explain any gap (mesh resolution, turbulence model, 2D vs 3D).",
+ tools:"SimScale (free, browser-based) · OpenFOAM/SimFlow · Autodesk educational CFD · Excel/Matplotlib for comparison",
+ sources:[["SimScale","https://www.simscale.com"],["NASA Glenn drag tables","https://www.grc.nasa.gov/www/k-12/airplane/shaped.html"],["Engineering Toolbox Cd tables","https://www.engineeringtoolbox.com/drag-coefficient-d_627.html"]],
+ result:"Simulated drag coefficients benchmarked against real wind-tunnel values, with annotated pressure/velocity field images explaining any discrepancy."},
+{cat:"cfd", title:"CFD-based study of airflow and ventilation in a room (HVAC-style)",
+ rq:"How does fan/vent placement (location, angle, number of openings) affect circulation and “dead zones” in a simulated room, vs real ventilation behaviour?",
+ doing:"Build a 2D/3D room model in a CFD tool; define an inlet/outlet; run simulations for several inlet configurations; analyse velocity/airflow plots for dead zones; optionally validate with a real smoke/tissue-flutter test.",
+ tools:"SimScale (HVAC tutorials) · Ansys Discovery (free student version) · fan + incense/tissue strips for the real check",
+ sources:[["SimScale HVAC tutorials","https://www.simscale.com"],["Ansys Discovery for students","https://www.ansys.com/academic/students"],["ASHRAE guidelines","https://www.ashrae.org"],["CDC ventilation guidance","https://www.cdc.gov/coronavirus/2019-ncov/community/ventilation.html"]],
+ result:"A comparison of simulated airflow configurations identifying the best fan/vent placement to minimise dead zones, validated against a simple real-room airflow test."},
+
+{cat:"math", title:"The mathematics of chaos theory and its applications",
+ rq:"How do small changes in initial conditions lead to unpredictable long-term behaviour in nonlinear systems, and where does this show up in real systems?",
+ doing:"Study the logistic map / Lorenz attractor; simulate trajectories; vary initial conditions slightly and plot divergence; relate to real systems (weather, population dynamics).",
+ tools:"Python (numpy, matplotlib) · Desmos/GeoGebra",
+ sources:[["Wolfram MathWorld — Chaos Theory","https://mathworld.wolfram.com/ChaosTheory.html"],["NASA","https://www.nasa.gov"]],
+ result:"Bifurcation diagrams and divergence plots illustrating sensitive dependence on initial conditions, with real-world examples discussed."},
+{cat:"math", title:"The Fibonacci sequence and its occurrence in nature",
+ rq:"Where and why does the Fibonacci sequence (and golden ratio) appear in natural growth patterns such as plants and shells?",
+ doing:"Derive the sequence and golden ratio; count spirals in real objects (pinecones, sunflower seeds, shells); compare counts to Fibonacci numbers; explain via phyllotaxis/growth efficiency.",
+ tools:"Excel/Sheets · calipers or photo-measurement · Python for spiral plotting",
+ sources:[["Smithsonian — Fibonacci in Nature","https://www.si.edu"],["OEIS A000045","https://oeis.org/A000045"]],
+ result:"A measured dataset of natural spiral/petal counts compared against Fibonacci numbers, with a biological explanation."},
+{cat:"math", title:"Geometry of fractals and their real-world applications",
+ rq:"How is fractal dimension calculated, and how does it describe the complexity of real structures (coastlines, trees, lungs)?",
+ doing:"Generate classic fractals (Koch, Sierpinski, Mandelbrot) in code; compute box-counting dimension; apply it to a real image (coastline, leaf, lung X-ray).",
+ tools:"Python (numpy, matplotlib, PIL) · box-counting scripts",
+ sources:[["USGS","https://www.usgs.gov"],["NASA Earth Observatory","https://earthobservatory.nasa.gov"]],
+ result:"Generated fractal images plus a computed fractal dimension for a real structure, with physical interpretation."},
+{cat:"math", title:"Investigating number theory and prime numbers",
+ rq:"What patterns exist in the distribution of primes, and how well does the Prime Number Theorem predict this distribution?",
+ doing:"Generate primes up to a large N via a sieve; plot the prime-counting function against the PNT estimate; compute error; explore prime gaps.",
+ tools:"Python (sympy, numpy, matplotlib) · Excel for tabulating",
+ sources:[["OEIS — Prime Numbers","https://oeis.org/A000040"],["The Prime Pages","https://primes.utm.edu"]],
+ result:"A plot comparing actual prime counts to PNT predictions across ranges, with prime gap statistics discussed."},
+{cat:"math", title:"What is the Riemann Hypothesis and why is it important?",
+ rq:"What does the Riemann Hypothesis claim about zeros of the zeta function, and how does it connect to the distribution of primes?",
+ doing:"Explain the zeta function and analytic continuation conceptually; plot the zeta function along the critical line numerically; visualise known zeros; connect to prime-counting error terms.",
+ tools:"Python (mpmath, matplotlib)",
+ sources:[["Clay Mathematics Institute","https://www.claymath.org/millennium-problems/riemann-hypothesis"],["LMFDB zeta zeros","https://www.lmfdb.org/zeros/zeta/"]],
+ result:"Visualised zeta-function zeros on the critical line, with an expository explanation of the hypothesis's significance."},
+{cat:"math", title:"Exploring the P vs. NP problem",
+ rq:"What distinguishes P and NP problems, and why does an efficient general solution remain unproven?",
+ doing:"Implement and time a brute-force NP-style problem (subset sum, Sudoku, TSP) for increasing input sizes; plot runtime growth; compare to a polynomial-time algorithm.",
+ tools:"Python (time module, matplotlib)",
+ sources:[["Clay Mathematics Institute","https://www.claymath.org/millennium-problems/p-vs-np-problem"]],
+ result:"Runtime-growth plots demonstrating exponential vs polynomial scaling, with discussion of why P vs NP matters for cryptography."},
+{cat:"math", title:"The history and development of calculus",
+ rq:"How did calculus develop historically (Newton, Leibniz, predecessors), and how do their methods compare to modern calculus?",
+ doing:"Research primary/secondary sources; reconstruct an early derivative/integral calculation in period notation; compare to the modern method.",
+ tools:"Library/academic databases · LaTeX or Word",
+ sources:[["MacTutor History of Mathematics","https://mathshistory.st-andrews.ac.uk"],["Stanford Encyclopedia of Philosophy","https://plato.stanford.edu"]],
+ result:"A historical report tracing calculus's development with a worked historical-vs-modern comparison."},
+{cat:"math", title:"The development and importance of complex numbers in mathematics",
+ rq:"How did complex numbers evolve from “impossible” quantities into essential tools, and what real applications depend on them?",
+ doing:"Trace historical resistance to complex numbers; solve a cubic via Cardano's formula; analyse an AC circuit using complex impedance.",
+ tools:"Python/Excel · Falstad circuit simulator",
+ sources:[["MacTutor History of Mathematics","https://mathshistory.st-andrews.ac.uk"],["Falstad Circuit Simulator","https://www.falstad.com/circuit/"]],
+ result:"A historical-to-applied report showing complex numbers solving a cubic and analysing an AC circuit."},
+{cat:"math", title:"Exploring the importance of rigour in mathematics",
+ rq:"Why is formal proof necessary, and what happens when intuition without rigour leads to false conclusions?",
+ doing:"Collect classic examples where intuitive reasoning fails (e.g. divergent-series manipulations); contrast each with a rigorous proof of the related result.",
+ tools:"LaTeX · Wolfram Alpha for verification",
+ sources:[["Stanford Encyclopedia — Proof Theory","https://plato.stanford.edu/entries/proof-theory/"]],
+ result:"A short paper presenting 2–3 “intuition fails, rigour saves” case studies with formal proofs."},
+{cat:"math", title:"Understanding non-Euclidean geometry and its applications",
+ rq:"How do non-Euclidean geometries (hyperbolic, spherical) differ from Euclidean geometry, and where are they applied (GPS, relativity)?",
+ doing:"Compare parallel-postulate variations; construct triangles on a sphere/hyperbolic plane and compute angle sums; relate to GPS corrections and spacetime curvature.",
+ tools:"GeoGebra (hyperbolic/spherical tools) · Python for angle-sum calculations",
+ sources:[["NASA — GPS & Relativity","https://www.nasa.gov"],["Stanford Encyclopedia — Non-Euclidean Geometry","https://plato.stanford.edu"]],
+ result:"Geometric constructions on curved surfaces with computed angle sums, linked to a real GPS/relativity example."},
+{cat:"math", title:"Exploring the mathematics of string theory",
+ rq:"What mathematical structures (extra dimensions, Calabi–Yau manifolds) underlie string theory, and why are they needed?",
+ doing:"Research the role of higher-dimensional manifolds conceptually; visualise simplified compactified dimensions; summarise why consistency requires extra dimensions.",
+ tools:"GeoGebra/Blender for manifold visualisation · library research",
+ sources:[["CERN — String Theory overview","https://home.cern"],["Stanford Encyclopedia — String Theory","https://plato.stanford.edu"]],
+ result:"An illustrated expository report on the mathematical necessity of extra dimensions in string theory."},
+{cat:"math", title:"Exploring the concept of infinity in mathematics",
+ rq:"How do different sizes of infinity (countable vs uncountable) work, and what paradoxes arise from infinite sets?",
+ doing:"Demonstrate Cantor's diagonal argument; compare cardinalities of naturals vs reals; explore Hilbert's Hotel with worked examples.",
+ tools:"LaTeX/Python for demonstrations and diagrams",
+ sources:[["Stanford Encyclopedia — Infinity","https://plato.stanford.edu/entries/infinity/"]],
+ result:"A worked demonstration of Cantor's diagonalisation proof and an explanation of Hilbert's Hotel."},
+{cat:"math", title:"The importance of mathematical logic and set theory",
+ rq:"How does set theory found modern mathematics, and what role does formal logic play in resolving Russell's Paradox?",
+ doing:"Explain Russell's Paradox and how ZFC resolves it; construct simple proofs in formal logic notation; relate set theory to a real proof (cardinality of the reals).",
+ tools:"LaTeX for formal notation",
+ sources:[["Stanford Encyclopedia — Set Theory","https://plato.stanford.edu/entries/set-theory/"]],
+ result:"A written explanation of Russell's Paradox and its resolution via ZFC, with sample formal proofs."},
+{cat:"math", title:"The importance of group theory in abstract algebra",
+ rq:"How does group theory formalise symmetry, and how is it applied (Rubik's Cube, crystal structures, particle physics)?",
+ doing:"Define group axioms; verify them on a concrete example (square symmetries or cube moves); explore subgroup structure; connect to a crystallography application.",
+ tools:"Python (sympy) or GAP software · physical Rubik's Cube",
+ sources:[["GAP System","https://www.gap-system.org"],["American Mathematical Society","https://www.ams.org"]],
+ result:"A worked verification of group axioms on a chosen symmetry example, plus a real application explained."},
+{cat:"math", title:"Investigating the role of algebra in solving equations and systems",
+ rq:"How do algebraic methods (substitution, elimination, matrices) compare in efficiency as system size grows?",
+ doing:"Solve systems of 2, 3, 5 and 10 equations by different methods; time/compare steps; relate to Gaussian elimination for larger systems.",
+ tools:"Excel/Python (numpy.linalg)",
+ sources:[["Khan Academy — Systems of Equations","https://www.khanacademy.org"]],
+ result:"A comparison table showing how method efficiency scales with system size."},
+{cat:"math", title:"The role of polynomials in solving algebraic equations",
+ rq:"How do root-finding methods (factoring, quadratic formula, numerical methods) compare across polynomial degree?",
+ doing:"Solve degree-2–5 polynomials analytically where possible; apply Newton's method for higher degrees; compare accuracy/speed.",
+ tools:"Python (numpy.roots, scipy.optimize)",
+ sources:[["Wolfram MathWorld — Polynomial","https://mathworld.wolfram.com/Polynomial.html"]],
+ result:"A comparison of analytical vs numerical root-finding across degrees, with accuracy benchmarks."},
+{cat:"math", title:"The importance of mathematical proofs in geometry",
+ rq:"How do classical geometric proofs demonstrate certainty, and how many distinct proofs exist for the same result?",
+ doing:"Reproduce 3–5 distinct proofs of the Pythagorean theorem (algebraic, dissection, similar triangles); compare their underlying logic.",
+ tools:"GeoGebra for constructions",
+ sources:[["Cut-the-Knot — Pythagorean proofs","https://www.cut-the-knot.org/pythagoras/"]],
+ result:"An illustrated compilation of multiple proofs of the same theorem with a comparative discussion."},
+{cat:"math", title:"Exploring the role of algebraic structures in solving equations",
+ rq:"How do rings/fields generalise equation-solving, and why can't all equations be solved by radicals (Galois theory)?",
+ doing:"Explain field/ring axioms; show conceptually why quintics lack general radical solutions (Abel–Ruffini); verify a specific unsolvable quintic numerically.",
+ tools:"Python (sympy) for symbolic verification",
+ sources:[["MacTutor — Galois Theory History","https://mathshistory.st-andrews.ac.uk"]],
+ result:"A conceptual report with a worked numerical example of a quintic with no radical solution."},
+{cat:"math", title:"The role of symmetry in solving algebraic equations",
+ rq:"How does Galois theory use root permutation symmetry to determine solvability by radicals?",
+ doing:"Compute roots of sample polynomials; analyse permutation symmetries among them; relate the symmetry group structure to solvability.",
+ tools:"Python (sympy.polys for Galois group computation)",
+ sources:[["Wolfram MathWorld — Galois Theory","https://mathworld.wolfram.com/GaloisTheory.html"]],
+ result:"A worked example connecting a polynomial's root symmetry group to its solvability by radicals."},
+{cat:"math", title:"The use of combinatorics in solving complex problems",
+ rq:"How can combinatorial counting (permutations, combinations, pigeonhole) solve real optimisation/counting problems?",
+ doing:"Apply combinatorics to a concrete problem (scheduling, seating, card-game probability); verify by brute-force simulation; compare formula to simulated frequency.",
+ tools:"Python (itertools, random) · Excel for tabulation",
+ sources:[["Brilliant.org — Combinatorics","https://brilliant.org/wiki/combinatorics/"]],
+ result:"A combinatorics-based solution validated against a Monte Carlo simulation of the same scenario."},
+
+{cat:"crypto", title:"How prime numbers are used in cryptography",
+ rq:"How does the difficulty of factoring large numbers underpin RSA encryption security?",
+ doing:"Implement small-scale RSA encryption/decryption by hand and in code; demonstrate factoring difficulty by timing factorisation of increasing semiprimes.",
+ tools:"Python (sympy, custom RSA implementation)",
+ sources:[["NIST Cryptographic Standards","https://csrc.nist.gov"],["Khan Academy — RSA","https://www.khanacademy.org"]],
+ result:"A working small RSA implementation plus a timing chart showing factoring difficulty growth with key size."},
+{cat:"crypto", title:"The role of mathematics in cryptography",
+ rq:"What mathematical foundations (modular arithmetic, number theory, elliptic curves) underlie modern cryptography?",
+ doing:"Survey RSA, Diffie–Hellman and elliptic-curve cryptography conceptually; implement a simplified Diffie–Hellman key exchange to show shared-secret generation.",
+ tools:"Python for implementations",
+ sources:[["NIST Cryptographic Standards","https://csrc.nist.gov"]],
+ result:"A working simplified Diffie–Hellman demo plus a comparative explanation of each cryptosystem's mathematics."},
+{cat:"crypto", title:"Investigating cryptographic methods based on prime factorisation",
+ rq:"How does the computational difficulty of factoring large semiprimes scale, and what does this imply for RSA key-length recommendations?",
+ doing:"Factor semiprimes of increasing bit-length; time each factorisation; plot time vs bit-length; compare to NIST key-length recommendations.",
+ tools:"Python (sympy.factorint)",
+ sources:[["NIST SP 800-57","https://csrc.nist.gov/publications/detail/sp/800-57-part-1/rev-5/final"]],
+ result:"A factoring-time-vs-bit-length growth chart justifying current RSA key-length security standards."},
+
+{cat:"comp", title:"Using linear algebra to understand 3D transformations in computer graphics",
+ rq:"How do matrices represent rotation, scaling and translation in 3D graphics, and how do they combine?",
+ doing:"Implement 3D transformation matrices in code; apply them to a sample object/point cloud; visualise the result; combine transformations via matrix multiplication.",
+ tools:"Python (numpy, matplotlib 3D) or Three.js",
+ sources:[["LearnOpenGL","https://learnopengl.com"]],
+ result:"A visualised 3D object that has been rotated, scaled and translated using matrix transformations, code shown."},
+{cat:"comp", title:"Analysing the mathematics behind search engines",
+ rq:"How does Google's PageRank algorithm use linear algebra (eigenvectors) to rank web pages?",
+ doing:"Build a small example web-graph; compute PageRank via power-iteration; compare rankings to intuitive “importance.”",
+ tools:"Python (numpy, networkx)",
+ sources:[["Original PageRank paper — Stanford InfoLab","http://infolab.stanford.edu/~backrub/google.html"]],
+ result:"A small worked web-graph with computed PageRank scores and a ranked list of pages."},
+{cat:"comp", title:"The use of combinatorics in solving complex problems (applied)",
+ rq:"How can combinatorial optimisation solve practical scheduling/routing problems efficiently?",
+ doing:"Apply combinatorial methods to a small routing/scheduling problem; compare brute-force enumeration to a greedy/heuristic algorithm on runtime and solution quality.",
+ tools:"Python (itertools, networkx)",
+ sources:[["Brilliant.org — Combinatorics","https://brilliant.org/wiki/combinatorics/"]],
+ result:"A runtime/quality comparison table between brute-force and heuristic solutions."},
+{cat:"comp", title:"The role of algorithms in solving Rubik's Cube",
+ rq:"How do cube-solving algorithms (layer-by-layer vs Kociemba's) compare in move count and complexity?",
+ doing:"Implement or use an existing solver; compare move-count and solve-time between a beginner method and an optimal algorithm; relate to the cube's group-theoretic structure.",
+ tools:"Python (kociemba library) · physical Rubik's Cube",
+ sources:[["Kociemba's algorithm","https://kociemba.org/cube.htm"]],
+ result:"A comparison of solving methods by move-count/time, linked to the cube's permutation-group structure."},
+{cat:"comp", title:"The mathematics behind blockchain technology",
+ rq:"How do cryptographic hash functions and Merkle trees ensure blockchain data integrity?",
+ doing:"Implement a simplified hash-linked blockchain in code; demonstrate tamper detection by altering a block; build a small Merkle tree integrity example.",
+ tools:"Python (hashlib / SHA-256)",
+ sources:[["Bitcoin whitepaper","https://bitcoin.org/bitcoin.pdf"],["Ethereum docs","https://ethereum.org/en/developers/docs/"]],
+ result:"A working mini-blockchain demo that detects tampering, plus a Merkle tree integrity example."},
+{cat:"comp", title:"The role of discrete mathematics in computer science",
+ rq:"How do discrete structures (graphs, logic, set theory) underpin core CS problems like network routing?",
+ doing:"Model a network as a graph; implement a shortest-path algorithm (Dijkstra/BFS); simplify a sample digital circuit with Boolean logic.",
+ tools:"Python (networkx) · Logisim",
+ sources:[["GeeksforGeeks — Discrete Mathematics","https://www.geeksforgeeks.org/discrete-mathematics-tutorials/"]],
+ result:"A working shortest-path routing demo plus a simplified logic circuit derived via Boolean algebra."},
+{cat:"comp", title:"The use of set theory in computer programming",
+ rq:"How are set-theoretic operations (union, intersection, difference) implemented and optimised in real languages/databases?",
+ doing:"Implement set operations in code; benchmark vs naive list-based implementations on large datasets; relate to SQL set operations.",
+ tools:"Python (built-in sets) · SQLite",
+ sources:[["PostgreSQL — Set Operations","https://www.postgresql.org/docs/current/queries-union.html"]],
+ result:"A performance benchmark comparing set-based vs list-based operations, plus equivalent SQL queries."},
+{cat:"comp", title:"How do algorithms work?",
+ rq:"How do common algorithm classes (sorting, searching) differ in time complexity, and how does this show up in measured runtime?",
+ doing:"Implement bubble sort, merge sort and binary search; measure runtime across increasing input sizes; plot against theoretical Big-O curves.",
+ tools:"Python (time module, matplotlib)",
+ sources:[["GeeksforGeeks — Algorithm complexity","https://www.geeksforgeeks.org/analysis-of-algorithms-set-1-asymptotic-analysis/"]],
+ result:"Empirical runtime plots matching theoretical Big-O complexity curves for several algorithms."},
+{cat:"comp", title:"The role of geometry in computer vision and image recognition",
+ rq:"How do geometric transformations and feature detection enable a computer to recognise shapes/objects in images?",
+ doing:"Implement edge detection (Sobel/Canny) and a simple corner detector on sample images; apply a geometric transform and test detection robustness.",
+ tools:"Python (OpenCV, numpy, matplotlib)",
+ sources:[["OpenCV documentation","https://docs.opencv.org"]],
+ result:"Annotated before/after images showing detected edges/corners and detection robustness under transformation."},
+
+{cat:"ai", title:"The mathematics behind machine learning algorithms",
+ rq:"What mathematical operations (gradient descent, linear algebra, probability) drive a basic ML model's training process?",
+ doing:"Implement linear/logistic regression from scratch using gradient descent; train on a small dataset; visualise the loss decreasing over iterations.",
+ tools:"Python (numpy, matplotlib) · scikit-learn for comparison",
+ sources:[["UCI Machine Learning Repository","https://archive.ics.uci.edu/ml/index.php"],["Kaggle datasets","https://www.kaggle.com/datasets"]],
+ result:"A from-scratch regression model with a loss-curve plot, compared against scikit-learn's result."},
+{cat:"ai", title:"Exploring optimisation algorithms in machine learning",
+ rq:"How do gradient descent, momentum and Adam compare in convergence speed on the same loss function?",
+ doing:"Implement a simple loss function; run gradient descent, momentum and Adam from scratch on it; plot convergence curves for comparison.",
+ tools:"Python (numpy, matplotlib)",
+ sources:[["Original Adam paper — Kingma & Ba","https://arxiv.org/abs/1412.6980"]],
+ result:"A convergence-speed comparison chart across optimisation algorithms on the same test function."},
+{cat:"ai", title:"The mathematics behind artificial neural networks",
+ rq:"How do forward propagation, activation functions and backpropagation combine mathematically to let a network learn?",
+ doing:"Build a small neural network from scratch including manual backpropagation; train it on the XOR problem; show it converges.",
+ tools:"Python (numpy) · PyTorch/TensorFlow for comparison",
+ sources:[["Deep Learning Book — Goodfellow et al.","https://www.deeplearningbook.org"]],
+ result:"A from-scratch network that successfully learns XOR, with a derived backpropagation walkthrough."},
+{cat:"ai", title:"The mathematics behind machine learning algorithms — k-means / decision trees variant",
+ rq:"What mathematics underlies a different ML algorithm's predictions (recommended: k-means or decision trees, to avoid repeating the regression project above)?",
+ doing:"Implement the chosen algorithm from scratch; train/run it on a small dataset; validate the result against a library implementation.",
+ tools:"Python (numpy) · scikit-learn for comparison",
+ sources:[["UCI Machine Learning Repository","https://archive.ics.uci.edu/ml/index.php"]],
+ result:"A from-scratch implementation of the chosen algorithm validated against a library version."},
+
+{cat:"stat", title:"The role of Monte Carlo methods in probability and statistics",
+ rq:"How accurately do Monte Carlo simulations estimate known probabilistic quantities (e.g. π, integrals) as sample size grows?",
+ doing:"Estimate π via random point sampling in a circle; estimate a definite integral via Monte Carlo integration; plot estimate error vs sample size.",
+ tools:"Python (numpy, matplotlib)",
+ sources:[["Wolfram MathWorld — Monte Carlo Method","https://mathworld.wolfram.com/MonteCarloMethod.html"]],
+ result:"Convergence plots showing Monte Carlo error shrinking as sample size increases."},
+{cat:"stat", title:"Monte Carlo methods — casino game expected value variant",
+ rq:"Does a Monte Carlo simulation of a chosen casino game converge to its known theoretical expected value (recommended as a distinct angle from the π/integral project above)?",
+ doing:"Simulate the chosen game many times; compute simulated expected value; compare to the theoretical calculation as trials increase.",
+ tools:"Python (numpy, matplotlib)",
+ sources:[["Wolfram MathWorld — Monte Carlo Method","https://mathworld.wolfram.com/MonteCarloMethod.html"]],
+ result:"A simulated-vs-theoretical expected-value comparison for the chosen game."},
+];
+
+const CAT_LABEL = {ns:"Navier–Stokes", cfd:"CFD", math:"Pure Maths", comp:"Computing", crypto:"Cryptography", ai:"AI / ML", stat:"Statistics"};
+const checkSvg = '<svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.5L13 4.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const grid = document.getElementById('grid');
+const selCount = document.getElementById('selCount');
+const emptyMsg = document.getElementById('emptyMsg');
+let activeFilter = 'all';
+const selected = new Set();
+
+function render(){
+  grid.innerHTML = '';
+  let shown = 0;
+  DATA.forEach((d, i) => {
+    if(activeFilter !== 'all' && d.cat !== activeFilter) return;
+    shown++;
+    const card = document.createElement('div');
+    card.className = 'card' + (selected.has(i) ? ' checked' : '');
+    const linksHtml = d.sources.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' · ');
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="chip ${d.cat}">${CAT_LABEL[d.cat]}</span>
+        <div class="select-box" data-idx="${i}">${checkSvg}</div>
+      </div>
+      <div class="num">№ ${String(i+1).padStart(2,'0')}</div>
+      <p class="title">${d.title}</p>
+      <p class="rq">${d.rq}</p>
+      <details>
+        <summary>Method, tools &amp; sources</summary>
+        <div class="detail-block">
+          <span class="label">What you'd be doing</span>${d.doing}
+          <span class="label">Tools / software</span>${d.tools}
+          <span class="label">Data sources</span>${linksHtml}
+          <div class="result"><span class="label" style="margin-top:0;">Expected end result</span>${d.result}</div>
+        </div>
+      </details>
+    `;
+    card.querySelector('.select-box').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if(selected.has(i)){ selected.delete(i); } else { selected.add(i); }
+      render();
+    });
+    grid.appendChild(card);
+  });
+  emptyMsg.style.display = shown === 0 ? 'block' : 'none';
+  selCount.textContent = selected.size;
+}
+
+document.getElementById('toolbar').addEventListener('click', (e) => {
+  const btn = e.target.closest('.filter-chip');
+  if(!btn) return;
+  activeFilter = btn.dataset.cat;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.toggle('active', b === btn));
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
